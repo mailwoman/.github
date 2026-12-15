@@ -1,0 +1,108 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sister-software/mailwoman/main/docs/static/img/mailwoman-seal-magenta.svg">
+    <img src="https://raw.githubusercontent.com/sister-software/mailwoman/main/docs/static/img/mailwoman-seal-navy.svg" alt="Mailwoman seal" width="88" height="88">
+  </picture>
+</p>
+
+<h1 align="center">Mailwoman</h1>
+
+<p align="center"><strong>A calibrated, retrieval-augmented postal-address parser, geocoder, and spatial toolkit.</strong></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/mailwoman"><img alt="npm version" src="https://img.shields.io/npm/v/mailwoman?color=ff00b0&label=npm"></a>
+  <a href="https://github.com/sister-software/mailwoman/actions/workflows/test.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/sister-software/mailwoman/test.yml?branch=main&label=tests"></a>
+  <a href="https://www.bestpractices.dev/projects/13577"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/13577/badge"></a>
+  <img alt="license" src="https://img.shields.io/npm/l/mailwoman?color=663399">
+  <img alt="node version" src="https://img.shields.io/node/v/mailwoman?color=339933">
+</p>
+
+<p align="center">
+  <a href="https://github.com/sister-software/mailwoman"><strong>Main repository</strong></a> ·
+  <a href="https://earth.mailwoman.post">Live demo (Earth)</a> ·
+  <a href="https://mailwoman.post">Docs</a> ·
+  <a href="https://mailwoman.post/docs/start">Getting started</a> ·
+  <a href="https://huggingface.co/sister-software">Hugging Face</a>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sister-software/mailwoman/main/docs/static/img/readme-terminal.svg" alt="Terminal session showing npx mailwoman parse turning a free-text address into structured JSON components" width="760">
+</p>
+
+> [!NOTE]
+> **Looking for the core source code?** The main Mailwoman monorepo lives at [`sister-software/mailwoman`](https://github.com/sister-software/mailwoman), maintained by [Sister Software](https://github.com/sister-software). This `mailwoman` organization hosts standalone integrations, satellite tooling, and the open-data forks that Mailwoman's gazetteer and basemap builds read.
+
+Mailwoman turns free-text postal addresses into labeled components and resolves them to WGS-84 coordinates against provenance-tracked SQLite gazetteers. A small, non-generative neural sequence labeler handles address grammar while gazetteer and postal evidence reach the model as soft input features rather than hard overrides. The same runtime operates inside your own process in Node.js (ONNX Runtime) and the browser (WebGPU or Rust `wasm32-simd128`), without Elasticsearch, PostgreSQL, or a multi-gigabyte libpostal installation.
+
+## Try it
+
+```sh
+npx mailwoman parse "1600 Amphitheatre Parkway, Mountain View, CA 94043"
+```
+
+Install the CLI, neural runtime, and base weights as an npm package, or query the hosted Photon-compatible endpoint directly:
+
+```sh
+npm install mailwoman
+curl "https://photon.mailwoman.post/api?q=berlin&limit=3"
+```
+
+See the [first parse walkthrough](https://mailwoman.post/docs/start), the [library reference](https://mailwoman.post/docs/reference/library), and the [supported languages and countries](https://mailwoman.post/docs/reference/support) for usage details and coverage bounds.
+
+## What Mailwoman provides
+
+- **Address parsing and formatting:** Calibrated BIO sequence labeling over postal components (`house_number`, `street`, `locality`, `region`, `postcode`, `country`, and unit/venue tags), paired with per-country formatting layouts in `@mailwoman/codex`.
+- **Local geocoding with provenance:** Resolution against sealed SQLite layers for administrative boundaries, postcodes, streets, and national address registers, returning source attribution and epistemic status alongside coordinates.
+- **Drop-in HTTP servers:** Wire-compatible servers for [Nominatim](https://github.com/sister-software/mailwoman/tree/main/packages/nominatim) (`/search`, `/reverse`, `/status`), [Photon](https://github.com/sister-software/mailwoman/tree/main/packages/photon) (`/api`, `/reverse`), [libpostal](https://github.com/sister-software/mailwoman/tree/main/packages/libpostal) (`/parse`, `/expand`), and [OGC API Features and Location](https://github.com/sister-software/mailwoman/tree/main/packages/ogc), with OpenCage-style annotations (`@mailwoman/annotations`).
+- **Record matching and entity resolution:** Geocode-first blocking, Fellegi-Sunter scoring, and stable address primary keys (`@mailwoman/match`, `@mailwoman/entity-resolution`, `@mailwoman/address-id`).
+- **Points of interest and MCP tools:** Venue search and spatial rollups over sealed Overture Places layers, exposed to AI agents over stdio through [`@mailwoman/mcp`](https://github.com/sister-software/mailwoman/tree/main/packages/mcp).
+
+## Repository structure
+
+Mailwoman's code and data span two GitHub organizations with a clear boundary between the core monorepo and external repositories.
+
+### Core monorepo (`sister-software/mailwoman`)
+
+[`github.com/sister-software/mailwoman`](https://github.com/sister-software/mailwoman) is a Yarn 4 monorepo containing 92 workspaces (69 published npm packages under `mailwoman` and `@mailwoman/*`) plus Rust cargo crates for training, tokenization, vector tiling, and WebAssembly inference.
+
+| Area | Representative packages and crates | Role |
+| --- | --- | --- |
+| Entry point and pipeline | `mailwoman`, `@mailwoman/normalize`, `@mailwoman/locale-hint`, `@mailwoman/kind-classifier`, `@mailwoman/phrase-grouper` | CLI, high-level pipeline, deterministic preprocessing, and query classification |
+| Neural runtime and weights | `@mailwoman/neural`, `@mailwoman/mtf`, `@mailwoman/neural-weights-*`, `packages/trainer` | Rust and ONNX inference, WebAssembly SIMD kernel, byte-stem weights, and locale overlays |
+| Gazetteer and spatial layers | `@mailwoman/gazetteer`, `@mailwoman/resolver`, `@mailwoman/resolver-wof-sqlite`, `@mailwoman/postcode`, `@mailwoman/sqlite` | Who's On First builders, SQLite resolvers, binary postcode indexes, and provenance manifests |
+| Drop-in APIs and agent tools | `@mailwoman/api`, `@mailwoman/nominatim`, `@mailwoman/photon`, `@mailwoman/libpostal`, `@mailwoman/ogc`, `@mailwoman/mcp` | Native HTTP API, drop-in geocoder adapters, OpenCage-style annotations, and MCP server |
+| Record matching and reference data | `@mailwoman/codex`, `@mailwoman/match`, `@mailwoman/entity-resolution`, `@mailwoman/address-id`, `@mailwoman/evidence` | Country address layouts, geocode-first entity resolution, and typed evidence primitives |
+| UI and basemaps | `@mailwoman/react`, `@mailwoman/map-tui`, `packages/earth`, `packages/hrt` | React components, terminal braille map renderer, Earth PWA, and Hilbert Rust Tiler |
+
+Read the [workspace catalog](https://github.com/sister-software/mailwoman/blob/main/docs/engineering/reference/workspaces.mdx) for every package and crate in the monorepo.
+
+### This organization (`github.com/mailwoman`)
+
+Repositories that live outside the monorepo—standalone desktop integrations, pinned open-data forks, and upstream geospatial mirrors—are maintained here:
+
+| Repository or group | Count | Purpose |
+| --- | --- | --- |
+| [`mailwoman/qgis`](https://github.com/mailwoman/qgis) | 1 | QGIS 4.2+ Processing Toolbox plugin for batch geocoding and address parsing against a Mailwoman server |
+| `mailwoman/whosonfirst-data-admin-*` | 261 | Pinned forks of Who's On First administrative place repositories used by `mailwoman gazetteer build admin` |
+| `mailwoman/whosonfirst-data-postalcode-*` | 213 | Pinned forks of Who's On First postal-code repositories used to construct postcode layers |
+| `mailwoman/whosonfirst-{sources,properties,placetypes,outcomes,data-deprecated}` | 5 | Who's On First taxonomy, property, source, and deprecation metadata repositories |
+| [`mailwoman/openaddresses`](https://github.com/mailwoman/openaddresses) | 1 | Fork of OpenAddresses source definitions for national address-register ingestion |
+| [`mailwoman/basemaps`](https://github.com/mailwoman/basemaps) | 1 | Fork of Protomaps Basemaps used for Earth basemap styles and PMTiles builds |
+| [`mailwoman/taginfo-projects`](https://github.com/mailwoman/taginfo-projects), [`mailwoman/awesome-openstreetmap`](https://github.com/mailwoman/awesome-openstreetmap) | 2 | OpenStreetMap ecosystem registry forks |
+
+When Mailwoman's gazetteer manifests or OGC API responses include a `via` link to `https://github.com/mailwoman`, that link identifies the pinned Who's On First forks hosted here.
+
+## Where else Mailwoman lives
+
+- **Website and documentation:** [mailwoman.post](https://mailwoman.post)
+- **Browser geocoder (Earth):** [earth.mailwoman.post](https://earth.mailwoman.post)
+- **npm packages:** [`mailwoman`](https://www.npmjs.com/package/mailwoman) and [`@mailwoman/*`](https://www.npmjs.com/org/mailwoman)
+- **Pretrained weights, datasets, and Space demo:** [huggingface.co/sister-software](https://huggingface.co/sister-software)
+- **EU source mirror:** [gitlab.opencode.de/sister-software/mailwoman](https://gitlab.opencode.de/sister-software/mailwoman)
+- **Catalogs and references:** [Interoperable Europe OSS Catalogue](https://interoperable-europe.ec.europa.eu/eu-oss-catalogue/solutions/mailwoman) · [OpenStreetMap Wiki](https://wiki.openstreetmap.org/wiki/Mailwoman)
+
+## License and publisher
+
+Mailwoman is developed and maintained by **Nirrius, LLC, doing business as [Sister Software](https://sister.software)**.
+
+The software is dual-licensed under **[AGPL-3.0-only](https://www.gnu.org/licenses/AGPL-3.0.html)** for open-source use and a **commercial license** for closed-source or proprietary deployments. Contact [hello@sister.software](mailto:hello@sister.software) for commercial licensing or engineering inquiries.
