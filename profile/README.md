@@ -21,7 +21,7 @@
   <a href="https://github.com/sister-software/mailwoman"><strong>Main repository</strong></a> ·
   <a href="https://earth.mailwoman.post">Live demo (Earth)</a> ·
   <a href="https://mailwoman.post">Docs</a> ·
-  <a href="https://mailwoman.post/docs/start">Getting started</a> ·
+  <a href="https://mailwoman.post/start">Getting started</a> ·
   <a href="https://huggingface.co/sister-software">Hugging Face</a>
 </p>
 
@@ -47,13 +47,13 @@ npm install mailwoman
 curl "https://photon.mailwoman.post/api?q=berlin&limit=3"
 ```
 
-See the [first parse walkthrough](https://mailwoman.post/docs/start), the [library reference](https://mailwoman.post/docs/reference/library), and the [supported languages and countries](https://mailwoman.post/docs/reference/support) for usage details and coverage bounds.
+See the [first parse walkthrough](https://mailwoman.post/start), the [library reference](https://mailwoman.post/reference/library), and the [supported languages and countries](https://mailwoman.post/reference/support) for usage details and coverage bounds.
 
 ## What Mailwoman provides
 
 - **Address parsing and formatting:** Calibrated BIO sequence labeling over postal components (`house_number`, `street`, `locality`, `region`, `postcode`, `country`, and unit/venue tags), paired with per-country formatting layouts in `@mailwoman/codex`.
 - **Local geocoding with provenance:** Resolution against sealed SQLite layers for administrative boundaries, postcodes, streets, and national address registers, returning source attribution and epistemic status alongside coordinates.
-- **Drop-in HTTP servers:** Wire-compatible servers for [Nominatim](https://github.com/sister-software/mailwoman/tree/main/packages/nominatim) (`/search`, `/reverse`, `/status`), [Photon](https://github.com/sister-software/mailwoman/tree/main/packages/photon) (`/api`, `/reverse`), [libpostal](https://github.com/sister-software/mailwoman/tree/main/packages/libpostal) (`/parse`, `/expand`), and [OGC API Features and Location](https://github.com/sister-software/mailwoman/tree/main/packages/ogc), with OpenCage-style annotations (`@mailwoman/annotations`).
+- **Native and drop-in HTTP servers:** Unprefixed native HTTP API (`@mailwoman/api`) with OGC API Common, Features, Search, and DGGS Part 1 on port `9895`, plus wire-compatible drop-in servers for [Nominatim](https://github.com/sister-software/mailwoman/tree/main/packages/nominatim) (`/search`, `/reverse`, `/status`), [Photon](https://github.com/sister-software/mailwoman/tree/main/packages/photon) (`/api`, `/reverse`), and [libpostal](https://github.com/sister-software/mailwoman/tree/main/packages/libpostal) (`/parse`, `/expand`), with OpenCage-style annotations (`@mailwoman/annotations`).
 - **Record matching and entity resolution:** Geocode-first blocking, Fellegi-Sunter scoring, and stable address primary keys (`@mailwoman/match`, `@mailwoman/entity-resolution`, `@mailwoman/address-id`).
 - **Points of interest and MCP tools:** Venue search and spatial rollups over sealed Overture Places layers, exposed to AI agents over stdio through [`@mailwoman/mcp`](https://github.com/sister-software/mailwoman/tree/main/packages/mcp).
 
@@ -63,14 +63,14 @@ Mailwoman's code and data span two GitHub organizations with a clear boundary be
 
 ### Core monorepo (`sister-software/mailwoman`)
 
-[`github.com/sister-software/mailwoman`](https://github.com/sister-software/mailwoman) is a Yarn 4 monorepo containing 92 workspaces (69 published npm packages under `mailwoman` and `@mailwoman/*`) plus Rust cargo crates for training, tokenization, vector tiling, and WebAssembly inference.
+[`github.com/sister-software/mailwoman`](https://github.com/sister-software/mailwoman) is a Yarn 4 monorepo containing 95 workspaces (73 published npm packages under `mailwoman`, `@mailwoman/*`, and `create-mailwoman`) plus Rust cargo crates for training, tokenization, vector tiling, and WebAssembly inference.
 
 | Area | Representative packages and crates | Role |
 | --- | --- | --- |
 | Entry point and pipeline | `mailwoman`, `@mailwoman/normalize`, `@mailwoman/locale-hint`, `@mailwoman/kind-classifier`, `@mailwoman/phrase-grouper` | CLI, high-level pipeline, deterministic preprocessing, and query classification |
 | Neural runtime and weights | `@mailwoman/neural`, `@mailwoman/mtf`, `@mailwoman/neural-weights-*`, `packages/trainer` | Rust and ONNX inference, WebAssembly SIMD kernel, byte-stem weights, and locale overlays |
 | Gazetteer and spatial layers | `@mailwoman/gazetteer`, `@mailwoman/resolver`, `@mailwoman/resolver-wof-sqlite`, `@mailwoman/postcode`, `@mailwoman/sqlite` | Who's On First builders, SQLite resolvers, binary postcode indexes, and provenance manifests |
-| Drop-in APIs and agent tools | `@mailwoman/api`, `@mailwoman/nominatim`, `@mailwoman/photon`, `@mailwoman/libpostal`, `@mailwoman/ogc`, `@mailwoman/mcp` | Native HTTP API, drop-in geocoder adapters, OpenCage-style annotations, and MCP server |
+| Native APIs, drop-ins, and agent tools | `@mailwoman/api`, `@mailwoman/nominatim`, `@mailwoman/photon`, `@mailwoman/libpostal`, `@mailwoman/mcp` | Native HTTP and OGC API server, drop-in geocoder adapters, OpenCage-style annotations, and MCP server |
 | Record matching and reference data | `@mailwoman/codex`, `@mailwoman/match`, `@mailwoman/entity-resolution`, `@mailwoman/address-id`, `@mailwoman/evidence` | Country address layouts, geocode-first entity resolution, and typed evidence primitives |
 | UI and basemaps | `@mailwoman/react`, `@mailwoman/map-tui`, `packages/earth`, `packages/hrt` | React components, terminal braille map renderer, Earth PWA, and Hilbert Rust Tiler |
 
@@ -82,7 +82,11 @@ Repositories that live outside the monorepo—standalone desktop integrations, p
 
 | Repository or group | Count | Purpose |
 | --- | --- | --- |
-| [`mailwoman/qgis`](https://github.com/mailwoman/qgis) | 1 | QGIS 4.2+ Processing Toolbox plugin for batch geocoding and address parsing against a Mailwoman server |
+| [`mailwoman/qgis`](https://github.com/mailwoman/qgis) | 1 | QGIS 3.34+ / 4.x plugin with Processing algorithms, Search & Inspect dock, Locator filter, and managed local server |
+| [`mailwoman/pg_mailwoman`](https://github.com/mailwoman/pg_mailwoman) | 1 | PostgreSQL / PostGIS extension (`pgrx`) and companion geocoding worker |
+| [`mailwoman/duckdb-mailwoman`](https://github.com/mailwoman/duckdb-mailwoman) | 1 | DuckDB extension for in-SQL address parsing and normalization |
+| [`mailwoman/python-starter`](https://github.com/mailwoman/python-starter), [`mailwoman/rust-starter`](https://github.com/mailwoman/rust-starter) | 2 | Copier and `cargo-generate` starter templates using `mailwoman-client` |
+| [`mailwoman/register-validate-action`](https://github.com/mailwoman/register-validate-action) | 1 | GitHub Action for offline ISO 19160-3 address register validation in CI |
 | `mailwoman/whosonfirst-data-admin-*` | 261 | Pinned forks of Who's On First administrative place repositories used by `mailwoman gazetteer build admin` |
 | `mailwoman/whosonfirst-data-postalcode-*` | 213 | Pinned forks of Who's On First postal-code repositories used to construct postcode layers |
 | `mailwoman/whosonfirst-{sources,properties,placetypes,outcomes,data-deprecated}` | 5 | Who's On First taxonomy, property, source, and deprecation metadata repositories |
